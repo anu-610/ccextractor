@@ -39,11 +39,10 @@ cfg_if! {
 }
 
 fn set_usercolor_rgb(color: &str) {
-    let mut rgb: [i32; 8] = [0; 8];
-    for (i, item) in color.chars().enumerate() {
-        rgb[i] = item as i32;
+    let mut rgb = [0u8; 8];
+    for (i, b) in color.bytes().take(7).enumerate() {
+        rgb[i] = b;
     }
-    rgb[7] = 0;
     unsafe {
         usercolor_rgb = rgb;
     }
@@ -2305,6 +2304,13 @@ pub mod tests {
         let (options, _) = parse_args(&["--unixts", "1234567890"]);
         assert_eq!(*UTC_REFVALUE.read().unwrap(), 1234567890);
         assert!(options.noautotimeref);
+    }
+
+    #[test]
+    fn test_defaultcolor_stores_color_as_c_string() {
+        parse_args(&["--defaultcolor", "#FF0000"]);
+        let rgb = unsafe { usercolor_rgb };
+        assert_eq!(&rgb, b"#FF0000\0");
     }
 
     #[test]
